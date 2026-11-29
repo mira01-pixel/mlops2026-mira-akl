@@ -66,8 +66,9 @@ def git_commit():
 class Trainer(Stage):
     """Trains one model family, logs it to MLflow and registers a new version."""
 
-    def __init__(self, kind="hgb"):
+    def __init__(self, kind="hgb", alias=None):
         self.kind = kind
+        self.alias = alias
 
     def run(self, data_path):
         df = pd.read_csv(data_path)
@@ -93,7 +94,10 @@ class Trainer(Stage):
                 model, name="model", registered_model_name=MODEL_NAME,
                 serialization_format="cloudpickle",
             )
-
+        if self.alias:
+            mlflow.MlflowClient().set_registered_model_alias(
+                MODEL_NAME, self.alias, info.registered_model_version
+            )
         print(f"{self.kind}: val MAE {val_mae:.2f} (baseline {baseline_mae:.2f}), "
               f"registered as version {info.registered_model_version}")
         return info

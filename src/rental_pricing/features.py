@@ -43,7 +43,7 @@ class FeatureBuilder(Stage):
         df["n_amenities"] = amen.apply(len)
         for name in AMENITIES:
             col = "amen_" + name.lower().replace(" ", "_")
-            df[col] = amen.apply(lambda items: int(name in items))
+            df[col] = amen.apply(lambda items, name=name: int(name in items))
 
         # Feature 4: reviews
         for col in DATE_COLS:

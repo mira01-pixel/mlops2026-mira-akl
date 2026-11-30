@@ -1,3 +1,4 @@
+import os
 import subprocess
 
 import mlflow
@@ -60,7 +61,7 @@ def git_commit():
             ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
         ).strip()
     except Exception:
-        return "unknown"
+        return os.environ.get("GIT_COMMIT", "unknown")
 
 
 class Trainer(Stage):

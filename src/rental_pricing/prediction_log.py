@@ -1,8 +1,18 @@
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, Float, Integer, MetaData, String, Table, Text, create_engine
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Float,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
 
 DEFAULT_DB_URL = "postgresql+psycopg://mlflow:mlflow@localhost:5432/monitoring"
 
@@ -29,7 +39,7 @@ class PredictionLogger:
         metadata.create_all(self.engine)
 
     def log(self, inputs, predictions, model_name, model_version, model_alias, latency_ms):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         records = json.loads(inputs.to_json(orient="records"))
         rows = [
             {
@@ -41,7 +51,7 @@ class PredictionLogger:
                 "model_alias": model_alias,
                 "latency_ms": float(latency_ms),
             }
-            for record, pred in zip(records, predictions)
+            for record, pred in zip(records, predictions, strict=True)
         ]
         with self.engine.begin() as conn:
             conn.execute(predictions_table.insert(), rows)

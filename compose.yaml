@@ -1,3 +1,16 @@
+x-app: &app
+  image: ghcr.io/mira01-pixel/mlops2026-mira-akl:latest
+  build: .
+  environment:
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MONITORING_DB_URL: postgresql+psycopg://mlflow:mlflow@db:5432/monitoring
+  volumes:
+    - ./data:/app/data
+    - ./release:/app/release
+  depends_on:
+    - mlflow
+  profiles: ["jobs"]
+
 services:
   db:
     image: postgres:16
@@ -36,6 +49,37 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  preprocess:
+    <<: *app
+    entrypoint: ["python", "scripts/preprocess.py"]
+
+  features:
+    <<: *app
+    entrypoint: ["python", "scripts/features.py"]
+
+  split:
+    <<: *app
+    entrypoint: ["python", "scripts/split.py"]
+
+  train:
+    <<: *app
+    entrypoint: ["python", "scripts/train.py"]
+
+  promote:
+    <<: *app
+    entrypoint: ["python", "scripts/promote.py"]
+
+  batch:
+    <<: *app
+    entrypoint: ["python", "scripts/batch_score.py"]
+
+  api:
+    <<: *app
+    command: ["python", "scripts/serve.py"]
+    ports:
+      - "8000:8000"
+    profiles: []
 
 volumes:
   db-data:

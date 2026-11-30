@@ -7,6 +7,11 @@ from rental_pricing.base import Stage
 DATE_COLS = ["host_start", "first_review", "last_review"]
 ROOM_FIXES = {"entire home": "entire home/apt"}
 PROPERTY_FIXES = {"entire rental": "entire rental unit"}
+NUMERIC_COLS = [
+    "pos_x", "pos_y", "guests", "rating", "bedrooms", "beds", "reviews_total",
+    "reviews_last_year", "min_nights", "max_nights", "avail_30", "avail_365",
+    "host_listings", "rating_location", "rating_value", "rating_clean",
+]
 
 
 class Preprocessor(Stage):
@@ -17,6 +22,9 @@ class Preprocessor(Stage):
 
     def clean(self, df: pd.DataFrame) -> pd.DataFrame:
         df = df.copy()
+        # Fix 0: number columns must contain numbers
+        for col in NUMERIC_COLS:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
 
         # Fix 1: room spellings
         df["room"] = df["room"].str.strip().str.lower().replace(ROOM_FIXES)

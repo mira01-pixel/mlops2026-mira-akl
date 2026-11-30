@@ -12,6 +12,9 @@ COPY src ./src
 COPY scripts ./scripts
 RUN uv sync --locked --no-dev
 
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=$GIT_COMMIT
+
 ENV PATH="/app/.venv/bin:$PATH"
 
 CMD ["python", "scripts/serve.py"]

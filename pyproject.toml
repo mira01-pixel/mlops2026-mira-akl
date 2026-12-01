@@ -1,7 +1,7 @@
 [project]
 name = "rental-pricing"
 version = "0.1.0"
-description = "Add your description here"
+description = "MLOps Final Project"
 readme = "README.md"
 authors = [
     { name = "Mira Akl", email = "01aklmira@gmail.com" }
